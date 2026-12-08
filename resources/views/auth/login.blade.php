@@ -26,10 +26,6 @@
                 @error('password') <p class="error">{{ $message }}</p> @enderror
             </div>
 
-            <label class="flex items-center gap-2 font-sans text-sm">
-                <input type="checkbox" name="remember" class="accent-slate-dark"> Ingat saya
-            </label>
-
             <button class="btn btn-primary w-full">Masuk</button>
 
             <p class="font-sans text-sm text-center text-cloud-dark">

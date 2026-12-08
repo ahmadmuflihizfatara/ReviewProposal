@@ -7,6 +7,7 @@ use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -309,6 +310,29 @@ class SecurityHeadersTest extends TestCase
             $this->assertTrue($cookie->isSecure(), "{$cookie->getName()} tanpa atribut Secure");
             $this->assertMatchesRegularExpression('/^__(Host|Secure)-/', $cookie->getName(), "{$cookie->getName()} tanpa prefix __Host-/__Secure-");
         }
+    }
+
+    public function test_login_never_issues_a_remember_cookie(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->post(route('login'), ['email' => $user->email, 'password' => 'password', 'remember' => '1']);
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame(['__Host-review-proposal-session'], array_map(fn ($cookie) => $cookie->getName(), $response->headers->getCookies()));
+    }
+
+    public function test_previously_issued_remember_cookie_is_rejected(): void
+    {
+        $user = User::factory()->create();
+        $token = DB::table('users')->where('id', $user->id)->value('remember_token');
+
+        $this->assertNotEmpty($token);
+
+        $this->withCookie(Auth::guard()->getRecallerName(), "{$user->id}|{$token}|{$user->password}")
+            ->get(route('dashboard'))
+            ->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 
     public function test_user_input_is_escaped_in_html(): void

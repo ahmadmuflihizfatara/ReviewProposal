@@ -19,6 +19,14 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * ASVS 3.3.1: "Ingat saya" dimatikan karena cookie remember_web_* tidak berprefix
+     * __Host-/__Secure-. Nama token kosong juga menolak cookie lama yang masih tersimpan di browser.
+     *
+     * @var string
+     */
+    protected $rememberTokenName = '';
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
