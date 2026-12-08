@@ -8,6 +8,7 @@ return [
     'confirmed' => 'Konfirmasi :attribute tidak cocok.',
     'email' => ':Attribute harus berupa alamat email yang valid.',
     'exists' => ':Attribute tidak ditemukan.',
+    'extensions' => ':Attribute harus berekstensi: :values.',
     'file' => ':Attribute harus berupa berkas.',
     'in' => ':Attribute yang dipilih tidak valid.',
     'integer' => ':Attribute harus berupa angka bulat.',

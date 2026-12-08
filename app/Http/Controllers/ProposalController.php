@@ -30,7 +30,7 @@ class ProposalController extends Controller
             'title' => ['required', 'string', 'min:10', 'max:255'],
             'summary' => ['required', 'string', 'min:50', 'max:5000'],
             'budget' => ['required', 'integer', 'between:'.Proposal::MIN_BUDGET.','.Proposal::MAX_BUDGET],
-            'file' => ['required', 'file', 'mimes:pdf', 'mimetypes:application/pdf', 'max:10240'],
+            'file' => ['required', 'file', 'extensions:pdf', 'mimes:pdf', 'mimetypes:application/pdf', 'max:10240'],
         ]);
 
         $proposal = $request->user()->proposals()->create([

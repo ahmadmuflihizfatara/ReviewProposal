@@ -116,6 +116,23 @@ class ProposalReviewFlowTest extends TestCase
         $this->assertSame(0, Proposal::count());
     }
 
+    /**
+     * ASVS 5.2.2: ekstensi nama berkas diperiksa, bukan hanya tipe isinya.
+     */
+    public function test_proposal_submission_rejects_pdf_content_with_wrong_extension(): void
+    {
+        Storage::fake();
+
+        $this->actingAs(User::factory()->create())->post('/proposals', [
+            'title' => 'Judul yang cukup panjang',
+            'summary' => str_repeat('a', 60),
+            'budget' => '15000000',
+            'file' => UploadedFile::fake()->create('proposal.html', 100, 'application/pdf'),
+        ])->assertSessionHasErrors('file');
+
+        $this->assertSame(0, Proposal::count());
+    }
+
     public function test_reviewer_completes_sequential_review(): void
     {
         $reviewer = User::factory()->reviewer()->create();
