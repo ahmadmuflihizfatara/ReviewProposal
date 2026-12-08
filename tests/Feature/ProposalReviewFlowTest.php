@@ -133,6 +133,20 @@ class ProposalReviewFlowTest extends TestCase
         $this->assertSame(0, Proposal::count());
     }
 
+    public function test_registered_proposal_file_can_be_downloaded(): void
+    {
+        Storage::fake();
+        Storage::put('proposals/berkas.pdf', '%PDF-1.4');
+        $proposal = Proposal::factory()->approved()->create([
+            'registration_number' => 'PLTI/001/XI/2026',
+            'file_path' => 'proposals/berkas.pdf',
+        ]);
+
+        $this->actingAs($proposal->issuer)
+            ->get(route('proposals.file', $proposal))
+            ->assertDownload('PLTI-001-XI-2026.pdf');
+    }
+
     public function test_reviewer_completes_sequential_review(): void
     {
         $reviewer = User::factory()->reviewer()->create();

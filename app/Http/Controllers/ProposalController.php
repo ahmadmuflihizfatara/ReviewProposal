@@ -68,6 +68,9 @@ class ProposalController extends Controller
         Gate::authorize('view-proposal', $proposal);
         abort_if($proposal->file_path === null, 404);
 
-        return Storage::download($proposal->file_path, ($proposal->registration_number ?? "proposal-{$proposal->id}").'.pdf');
+        // Nomor registrasi memuat "/", yang ditolak pada nama berkas unduhan.
+        $name = str_replace('/', '-', $proposal->registration_number ?? "proposal-{$proposal->id}");
+
+        return Storage::download($proposal->file_path, "{$name}.pdf");
     }
 }
